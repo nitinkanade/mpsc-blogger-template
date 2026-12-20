@@ -12,7 +12,7 @@ function fetchJson(url) {
         try {
           resolve(JSON.parse(data));
         } catch (e) {
-          reject(new Error('Failed to parse JSON: ' + e.message));
+          reject(new Error(`Failed to parse JSON: ${e.message}`, { cause: e }));
         }
       });
     }).on('error', reject);

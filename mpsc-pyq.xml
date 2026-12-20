@@ -5,7 +5,6 @@
   <meta charset='UTF-8'/>
   <meta content='width=device-width, initial-scale=1.0, maximum-scale=5.0' name='viewport'/>
   <meta content='text/html; charset=UTF-8' http-equiv='Content-Type'/>
-  <meta content='IE=edge' http-equiv='X-UA-Compatible'/>
   <meta content='#1e40af' name='theme-color'/>
   <meta content='#1e40af' name='msapplication-TileColor'/>
 
@@ -155,19 +154,20 @@
 
 <!-- BlogPosting & BreadcrumbList Schema moved to Blog Widget for full variable population -->
 
-  <!-- Prevent Theme Flash (FOUC) - Inlined for 0ms Theme Switching -->
+  <!-- Color Scheme Declaration & Prevent Theme Flash (FOUC) -->
+  <meta content='light dark' name='color-scheme'/>
   <script type='text/javascript'>
   //<![CDATA[
     (function(){
       try {
-        var theme = localStorage.getItem('mpsc_theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (theme === 'dark' || (!theme && prefersDark)) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'light');
+        var stored = localStorage.getItem('mpsc_theme');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta && (stored === 'dark' || stored === 'light')) {
+          meta.content = stored;
         }
-
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = (stored === 'dark' || stored === 'light') ? stored : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', resolved);
       } catch(e){}
     })();
   //]]>
@@ -194,6 +194,7 @@
    CSS CUSTOM PROPERTIES (LIGHT & DARK THEMES)
    ========================================================================== */
 :root {
+  color-scheme: light dark;
   --primary: $(keycolor);
   --primary-hover: $(primaryHover);
   --primary-light: #eff6ff;
@@ -226,7 +227,14 @@
   --line-height-article: 1.8;
 }
 
+:root:has(> head > meta[name='color-scheme'][content='light']),
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']),
 [data-theme='dark'] {
+  color-scheme: dark;
   --primary: #3b82f6;
   --primary-hover: #60a5fa;
   --primary-light: rgba(59, 130, 246, 0.15);
@@ -247,6 +255,30 @@
   --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.5);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-light: rgba(59, 130, 246, 0.15);
+    --accent: #fbbf24;
+    --accent-light: rgba(251, 191, 36, 0.15);
+    --bg-page: #0b0f19;
+    --bg-surface: #131b2e;
+    --bg-subtle: #1e293b;
+    --text-main: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #27354f;
+    --border-subtle: #1e293b;
+    --border-focus: #60a5fa;
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.5);
+  }
+}
+
 /* ==========================================================================
    CSS RESET & BASE STYLES
    ========================================================================== */
@@ -258,8 +290,13 @@
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -417,8 +454,15 @@ table {
 .theme-icon-sun { display: none; }
 .theme-icon-moon { display: block; }
 
-[data-theme='dark'] .theme-icon-sun { display: block; }
-[data-theme='dark'] .theme-icon-moon { display: none; }
+[data-theme='dark'] .theme-icon-sun,
+:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-icon-sun { display: block; }
+[data-theme='dark'] .theme-icon-moon,
+:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-icon-moon { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .theme-icon-sun { display: block; }
+  :root:not([data-theme='light']) .theme-icon-moon { display: none; }
+}
 
 /* ==========================================================================
    SITE HEADER & BRANDING
@@ -2072,42 +2116,88 @@ details.qa-explanation-box .qa-answer {
 }
 
 /* ==========================================================================
-   MOBILE DRAWER NAVIGATION
+   MOBILE DRAWER NAVIGATION (TOP-LAYER DIALOG + SCROLL SNAP)
    ========================================================================== */
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  z-index: 9998;
-  opacity: 0;
-  visibility: hidden;
-  transition: all var(--transition-normal);
+html:has(.mobile-drawer-dialog[open]) {
+  overflow: hidden;
 }
 
-.drawer-backdrop.is-open {
-  opacity: 1;
-  visibility: visible;
+.mobile-drawer-dialog {
+  --drawer-width: min(290px, 85dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.mobile-drawer-dialog::backdrop {
+  background: #000000;
+  opacity: calc(var(--drawer-backdrop) * 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.drawer-scroller::after {
+  content: '';
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
 }
 
 .mobile-drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 290px;
-  max-width: 85vw;
-  background-color: var(--bg-surface);
-  z-index: 9999;
-  transform: translateX(-100%);
-  transition: transform var(--transition-normal);
   display: flex;
   flex-direction: column;
+  height: 100svh;
+  width: 100%;
+  background-color: var(--bg-surface);
   box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
 }
 
-.mobile-drawer.is-open {
-  transform: translateX(0);
+@supports (animation-timeline: scroll()) {
+  .mobile-drawer-dialog {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
 }
 
 .drawer-header {
@@ -2194,16 +2284,32 @@ details.qa-explanation-box .qa-answer {
   transform: translateY(-2px);
 }
 
-/* Reading Progress Bar */
+/* Reading Progress Bar (CSS Scroll-Driven Animation + Compositor Fallback) */
 .reading-progress-bar {
   position: fixed;
   top: 0;
   left: 0;
+  width: 100%;
   height: 3px;
   background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
-  width: 0%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
   z-index: 99999;
-  transition: width 0.1s ease-out;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .reading-progress-bar {
+      animation: grow-reading-progress auto linear;
+      animation-timeline: scroll();
+    }
+  }
 }
 
 /* Toast Notification (Copy Link Feedback) */
@@ -2881,7 +2987,7 @@ body#layout .section {
   <a class='skip-to-content' href='#main-content'>Skip to main content</a>
 
   <!-- Top Reading Progress Indicator -->
-  <div aria-label='Reading progress' aria-valuemax='100' aria-valuemin='0' aria-valuenow='0' class='reading-progress-bar' id='readingProgressBar' role='progressbar'/>
+  <div aria-hidden='true' class='reading-progress-bar' id='readingProgressBar'/>
 
   <!-- ========================================================================
        TOP ANNOUNCEMENT BAR
@@ -3041,14 +3147,14 @@ body#layout .section {
       </b:section>
 
       <!-- Instant Nav Search Bar -->
-      <div class='nav-search-box'>
-        <form expr:action='data:blog.searchUrl' method='get' role='search'>
+      <search class='nav-search-box'>
+        <form expr:action='data:blog.searchUrl' method='get'>
           <input aria-label='Search Exam Papers' class='nav-search-input' expr:value='data:view.isSearch ? data:view.search.query.escaped : &quot;&quot;' name='q' placeholder='Search PYQ &amp; Notes...' required='required' type='search'/>
           <button aria-label='Submit search' class='nav-search-btn' type='submit'>
-            <svg fill='none' height='15' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='15'><circle cx='11' cy='11' r='8'/><line x1='21' x2='16.65' y1='21' y2='16.65'/></svg>
+            <svg aria-hidden='true' fill='none' height='15' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='15'><circle cx='11' cy='11' r='8'/><line x1='21' x2='16.65' y1='21' y2='16.65'/></svg>
           </button>
         </form>
-      </div>
+      </search>
     </div>
   </nav>
 
@@ -3481,33 +3587,33 @@ body#layout .section {
                           <div class='share-bar-title'>Share with Fellow Aspirants</div>
                           <div class='share-buttons-grid'>
                             <!-- WhatsApp -->
-                            <a class='share-btn whatsapp' expr:data-title='data:post.title' expr:data-url='data:post.url.canonical' href='javascript:void(0)' onclick='window.open(&quot;https://api.whatsapp.com/send?text=&quot; + encodeURIComponent(this.getAttribute(&quot;data-title&quot;) + &quot; &quot; + this.getAttribute(&quot;data-url&quot;)), &quot;_blank&quot;); return false;' rel='noopener nofollow'>
-                              <svg fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.1-.477-.15-.678.15-.2.301-.778.978-.954 1.179-.176.2-.351.226-.652.075-.301-.15-1.272-.469-2.423-1.496-.897-.8-1.503-1.789-1.68-2.09-.176-.301-.019-.464.132-.614.135-.135.301-.351.452-.527.15-.176.2-.301.301-.502.1-.2.05-.376-.025-.527-.075-.15-.678-1.634-.929-2.238-.244-.588-.492-.508-.678-.518-.176-.009-.376-.011-.577-.011s-.527.075-.803.376c-.276.301-1.054 1.03-1.054 2.512s1.079 2.914 1.23 3.115c.15.2 2.124 3.243 5.145 4.55.719.311 1.28.497 1.718.636.723.23 1.38.198 1.9.12.58-.088 1.78-.727 2.03-1.43.25-.703.25-1.305.175-1.43-.075-.125-.276-.2-.577-.35z'/></svg>
+                            <button class='share-btn whatsapp' data-share='whatsapp' expr:data-title='data:post.title' expr:data-url='data:post.url.canonical' type='button'>
+                              <svg aria-hidden='true' fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.1-.477-.15-.678.15-.2.301-.778.978-.954 1.179-.176.2-.351.226-.652.075-.301-.15-1.272-.469-2.423-1.496-.897-.8-1.503-1.789-1.68-2.09-.176-.301-.019-.464.132-.614.135-.135.301-.351.452-.527.15-.176.2-.301.301-.502.1-.2.05-.376-.025-.527-.075-.15-.678-1.634-.929-2.238-.244-.588-.492-.508-.678-.518-.176-.009-.376-.011-.577-.011s-.527.075-.803.376c-.276.301-1.054 1.03-1.054 2.512s1.079 2.914 1.23 3.115c.15.2 2.124 3.243 5.145 4.55.719.311 1.28.497 1.718.636.723.23 1.38.198 1.9.12.58-.088 1.78-.727 2.03-1.43.25-.703.25-1.305.175-1.43-.075-.125-.276-.2-.577-.35z'/></svg>
                               <span>WhatsApp</span>
-                            </a>
+                            </button>
                             <!-- Telegram -->
-                            <a class='share-btn telegram' expr:data-title='data:post.title' expr:data-url='data:post.url.canonical' href='javascript:void(0)' onclick='window.open(&quot;https://t.me/share/url?url=&quot; + encodeURIComponent(this.getAttribute(&quot;data-url&quot;)) + &quot;&amp;text=&quot; + encodeURIComponent(this.getAttribute(&quot;data-title&quot;)), &quot;_blank&quot;); return false;' rel='noopener nofollow'>
-                              <svg fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z'/></svg>
+                            <button class='share-btn telegram' data-share='telegram' expr:data-title='data:post.title' expr:data-url='data:post.url.canonical' type='button'>
+                              <svg aria-hidden='true' fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z'/></svg>
                               <span>Telegram</span>
-                            </a>
+                            </button>
                             <!-- Twitter / X -->
                             <a class='share-btn twitter' expr:href='&quot;https://twitter.com/intent/tweet?text=&quot; + data:post.title.escaped + &quot;&amp;url=&quot; + data:post.url.canonical' rel='noopener nofollow' target='_blank'>
-                              <svg fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'/></svg>
+                              <svg aria-hidden='true' fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'/></svg>
                               <span>Twitter/X</span>
                             </a>
                             <!-- Facebook -->
                             <a class='share-btn facebook' expr:href='&quot;https://www.facebook.com/sharer/sharer.php?u=&quot; + data:post.url.canonical' rel='noopener nofollow' target='_blank'>
-                              <svg fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z'/></svg>
+                              <svg aria-hidden='true' fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z'/></svg>
                               <span>Facebook</span>
                             </a>
                             <!-- Copy Link -->
                             <button class='share-btn copy-link' expr:data-url='data:post.url.canonical' id='copyPageUrlBtn' type='button'>
-                              <svg fill='none' height='14' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='14'><rect height='13' rx='2' ry='2' width='13' x='9' y='9'/><path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/></svg>
+                              <svg aria-hidden='true' fill='none' height='14' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='14'><rect height='13' rx='2' ry='2' width='13' x='9' y='9'/><path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/></svg>
                               <span>Copy Link</span>
                             </button>
                             <!-- Print Button -->
-                            <button class='share-btn print-page' onclick='window.print();' type='button'>
-                              <svg fill='none' height='14' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='14'><polyline points='6 9 6 2 18 2 18 9'/><path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/><rect height='8' width='12' x='6' y='14'/></svg>
+                            <button class='share-btn print-page' id='printPageBtn' type='button'>
+                              <svg aria-hidden='true' fill='none' height='14' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='14'><polyline points='6 9 6 2 18 2 18 9'/><path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'/><rect height='8' width='12' x='6' y='14'/></svg>
                               <span>Print Paper</span>
                             </button>
                           </div>
@@ -4004,46 +4110,49 @@ body#layout .section {
   <!-- ========================================================================
        MOBILE NAVIGATION DRAWER
        ======================================================================== -->
-  <div class='drawer-backdrop' id='drawerBackdrop'/>
-  <aside aria-label='Mobile Navigation Drawer' class='mobile-drawer' id='mobileDrawer'>
-    <div class='drawer-header'>
-      <div style='display:flex; align-items:center; gap:0.6rem;'>
-        <img alt='MPSC Quiz App Logo' height='36' src='https://play-lh.googleusercontent.com/YC6Vzu_WcLIEBNoAzrpeTVhdsgx2OF9O754Zf2AOtVZ59ou1RNF2szwuX3VXWRqT73J1S0lZ9i9jmRGfmhn6PR8=w128-h128' decoding='async' loading='lazy' style='border-radius:8px;' width='36'/>
-        <span class='drawer-title'><data:blog.title/></span>
-      </div>
-      <button aria-label='Close Navigation Menu' class='drawer-close-btn' id='drawerCloseBtn' type='button'>
-        <svg fill='none' height='20' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='20'><line x1='18' x2='6' y1='6' y2='18'/><line x1='6' x2='18' y1='6' y2='18'/></svg>
-      </button>
+  <dialog aria-label='Mobile Navigation Drawer' class='mobile-drawer-dialog' id='mobileDrawer'>
+    <div class='drawer-scroller'>
+      <nav aria-label='Mobile Navigation' class='mobile-drawer'>
+        <div class='drawer-header'>
+          <div style='display:flex; align-items:center; gap:0.6rem;'>
+            <img alt='MPSC Quiz App Logo' decoding='async' height='36' loading='lazy' src='https://play-lh.googleusercontent.com/YC6Vzu_WcLIEBNoAzrpeTVhdsgx2OF9O754Zf2AOtVZ59ou1RNF2szwuX3VXWRqT73J1S0lZ9i9jmRGfmhn6PR8=w128-h128' style='border-radius:8px;' width='36'/>
+            <span class='drawer-title'><data:blog.title/></span>
+          </div>
+          <button aria-label='Close Navigation Menu' autofocus='' class='drawer-close-btn' id='drawerCloseBtn' type='button'>
+            <svg aria-hidden='true' fill='none' height='20' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='20'><line x1='18' x2='6' y1='6' y2='18'/><line x1='6' x2='18' y1='6' y2='18'/></svg>
+          </button>
+        </div>
+        <div class='drawer-body'>
+          <!-- Mobile Drawer App & Telegram Promo -->
+          <a class='top-app-btn' href='https://play.google.com/store/apps/details?id=in.ni18.mpsc.quiz' rel='noopener' style='display:flex; justify-content:center; padding:0.6rem; margin-bottom:0.5rem;' target='_blank'>
+            <svg aria-hidden='true' fill='currentColor' height='15' viewBox='0 0 24 24' width='15'><path d='M3.609 1.814L13.792 12 3.61 22.186a1.996 1.996 0 0 1-.61-.92L3 21.1V2.9l.001-.166c.113-.377.34-.712.608-.92zm11.602 11.604l2.25 2.25-12.04 6.84 9.79-9.09zm0-2.836l-9.79-9.09 12.04 6.84-2.25 2.25zm1.414 1.418l2.91-1.65a1.5 1.5 0 0 1 0 2.604l-2.91-1.65a1 1 0 0 1 0-.304z'/></svg>
+            <span>Download MPSC Quiz App</span>
+          </a>
+          <a class='top-telegram-btn' href='https://t.me/MpscQuizPrep' rel='noopener' style='display:flex; justify-content:center; padding:0.6rem; margin-bottom:1rem;' target='_blank'>
+            <svg aria-hidden='true' fill='currentColor' height='15' viewBox='0 0 24 24' width='15'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z'/></svg>
+            <span>Telegram: @MpscQuizPrep</span>
+          </a>
+          <ul class='drawer-nav-list'>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl'>Home</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/MPSC%20Prelims&quot;'>Prelims PYQ</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/MPSC%20Mains&quot;'>Mains PYQ</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Group%20B%20Non-Gazetted&quot;'>Group B Combine</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Group%20C%20Combine&quot;'>Group C Combine</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Answer%20Key&quot;'>Official Answer Keys</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Syllabus&quot;'>Exam Syllabus</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Cut-Off%20Marks&quot;'>Cut-Off Marks</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Mock%20Tests&quot;'>Mock Tests</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;p/mpsc-study-hub-all-pyq-question-papers.html&quot;'>MPSC Study Hub</a></li>
+            <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;p/mpsc-negative-marking-score-calculator.html&quot;' style='color: var(--primary); font-weight: 700;'>&#9889; Marks Calculator</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
-    <div class='drawer-body'>
-      <!-- Mobile Drawer App & Telegram Promo -->
-      <a class='top-app-btn' href='https://play.google.com/store/apps/details?id=in.ni18.mpsc.quiz' rel='noopener' style='display:flex; justify-content:center; padding:0.6rem; margin-bottom:0.5rem;' target='_blank'>
-        <svg fill='currentColor' height='15' viewBox='0 0 24 24' width='15'><path d='M3.609 1.814L13.792 12 3.61 22.186a1.996 1.996 0 0 1-.61-.92L3 21.1V2.9l.001-.166c.113-.377.34-.712.608-.92zm11.602 11.604l2.25 2.25-12.04 6.84 9.79-9.09zm0-2.836l-9.79-9.09 12.04 6.84-2.25 2.25zm1.414 1.418l2.91-1.65a1.5 1.5 0 0 1 0 2.604l-2.91-1.65a1 1 0 0 1 0-.304z'/></svg>
-        <span>Download MPSC Quiz App</span>
-      </a>
-      <a class='top-telegram-btn' href='https://t.me/MpscQuizPrep' rel='noopener' style='display:flex; justify-content:center; padding:0.6rem; margin-bottom:1rem;' target='_blank'>
-        <svg fill='currentColor' height='15' viewBox='0 0 24 24' width='15'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z'/></svg>
-        <span>Telegram: @MpscQuizPrep</span>
-      </a>
-      <ul class='drawer-nav-list'>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl'>Home</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/MPSC%20Prelims&quot;'>Prelims PYQ</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/MPSC%20Mains&quot;'>Mains PYQ</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Group%20B%20Non-Gazetted&quot;'>Group B Combine</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Group%20C%20Combine&quot;'>Group C Combine</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Answer%20Key&quot;'>Official Answer Keys</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Syllabus&quot;'>Exam Syllabus</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Cut-Off%20Marks&quot;'>Cut-Off Marks</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;search/label/Mock%20Tests&quot;'>Mock Tests</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;p/mpsc-study-hub-all-pyq-question-papers.html&quot;'>MPSC Study Hub</a></li>
-        <li class='drawer-nav-item'><a expr:href='data:blog.homepageUrl + &quot;p/mpsc-negative-marking-score-calculator.html&quot;' style='color: var(--primary); font-weight: 700;'>&#9889; Marks Calculator</a></li>
-      </ul>
-    </div>
-  </aside>
+  </dialog>
 
   <!-- Back to Top Button -->
   <button aria-label='Scroll to top' class='back-to-top-btn' id='backToTopBtn' title='Back to top' type='button'>
-    <svg fill='none' height='20' stroke='currentColor' stroke-width='2.5' viewBox='0 0 24 24' width='20'><line x1='12' x2='12' y1='19' y2='5'/><polyline points='5 12 12 5 19 12'/></svg>
+    <svg aria-hidden='true' fill='none' height='20' stroke='currentColor' stroke-width='2.5' viewBox='0 0 24 24' width='20'><line x1='12' x2='12' y1='19' y2='5'/><polyline points='5 12 12 5 19 12'/></svg>
   </button>
 
   <!-- Toast Notification Message Container -->
@@ -4054,108 +4163,189 @@ body#layout .section {
        ======================================================================== -->
   <script type='text/javascript'>
   //<![CDATA[
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', () => {
     'use strict';
 
+    const THEME_STORAGE_KEY = 'mpsc_theme';
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
     /* 1. Dynamic Year in Footer */
-    var yearEl = document.getElementById('footerCurrentYear');
+    const yearEl = document.getElementById('footerCurrentYear');
     if (yearEl) {
-      yearEl.textContent = new Date().getFullYear();
+      yearEl.textContent = String(new Date().getFullYear());
     }
 
-    /* 2. Dark / Light Theme Toggle */
-    var themeToggleBtn = document.getElementById('themeToggleBtn');
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', function() {
-        var current = document.documentElement.getAttribute('data-theme') || 'light';
-        var next = (current === 'dark') ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('mpsc_theme', next); } catch(e){}
-      });
-    }
+    /* 2. Dark / Light Theme Toggle (Syncs <meta name="color-scheme">, data-theme, and OS changes) */
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 
-    /* 3. Mobile Navigation Drawer */
-    var mobileToggle = document.getElementById('mobileNavToggle');
-    var drawer = document.getElementById('mobileDrawer');
-    var backdrop = document.getElementById('drawerBackdrop');
-    var closeBtn = document.getElementById('drawerCloseBtn');
-
-    function openDrawer() {
-      if (drawer && backdrop) {
-        drawer.classList.add('is-open');
-        backdrop.classList.add('is-open');
-        if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
+    const getStoredTheme = () => {
+      try {
+        const val = localStorage.getItem(THEME_STORAGE_KEY);
+        return (val === 'dark' || val === 'light') ? val : null;
+      } catch {
+        return null;
       }
-    }
+    };
 
-    function closeDrawer() {
-      if (drawer && backdrop) {
-        drawer.classList.remove('is-open');
-        backdrop.classList.remove('is-open');
-        if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
+    const applyThemeState = (storedValue) => {
+      const systemTheme = darkSchemeQuery.matches ? 'dark' : 'light';
+      const resolved = storedValue || systemTheme;
+      document.documentElement.setAttribute('data-theme', resolved);
+      if (colorSchemeMeta) {
+        colorSchemeMeta.content = storedValue || 'light dark';
       }
-    }
+    };
 
-    if (mobileToggle) mobileToggle.addEventListener('click', openDrawer);
-    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+    applyThemeState(getStoredTheme());
 
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) {
-        closeDrawer();
+    darkSchemeQuery.addEventListener('change', () => {
+      // Only update rendered theme if no explicit override is stored; never erase a pinned override.
+      const stored = getStoredTheme();
+      if (!stored) {
+        applyThemeState(null);
       }
     });
 
-    /* 5. Reading Progress Indicator & Back to Top Visibility */
-    var progressBar = document.getElementById('readingProgressBar');
-    var backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('storage', (e) => {
+      if (e.key === THEME_STORAGE_KEY) {
+        applyThemeState(getStoredTheme());
+      }
+    });
 
-    window.addEventListener('scroll', function() {
-      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      if (progressBar && docHeight > 0) {
-        var progress = (scrollTop / docHeight) * 100;
-        var pVal = Math.round(Math.min(progress, 100));
-        progressBar.style.width = pVal + '%';
-        progressBar.setAttribute('aria-valuenow', pVal);
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const currentRendered = document.documentElement.getAttribute('data-theme') || (darkSchemeQuery.matches ? 'dark' : 'light');
+        const target = currentRendered === 'dark' ? 'light' : 'dark';
+        const systemTheme = darkSchemeQuery.matches ? 'dark' : 'light';
+        let nextStored = null;
+
+        if (target !== systemTheme) {
+          nextStored = target;
+          try { localStorage.setItem(THEME_STORAGE_KEY, target); } catch {}
+        } else {
+          try { localStorage.removeItem(THEME_STORAGE_KEY); } catch {}
+        }
+
+        applyThemeState(nextStored);
+      });
+    }
+
+    /* 3. Mobile Navigation Drawer (Modal <dialog> + CSS Scroll Snap + Progressive Fallbacks) */
+    const mobileToggle = document.getElementById('mobileNavToggle');
+    const drawer = document.getElementById('mobileDrawer');
+    const closeBtn = document.getElementById('drawerCloseBtn');
+    const scroller = drawer ? drawer.querySelector('.drawer-scroller') : null;
+    const sheet = drawer ? drawer.querySelector('.mobile-drawer') : null;
+
+    if (drawer && scroller && sheet) {
+      const openDrawer = async () => {
+        drawer.showModal();
+        if (!CSS.supports('scroll-initial-target', 'nearest')) {
+          scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        scroller.scrollTo({ left: 0, behavior: 'auto' });
+      };
+
+      const closeDrawer = () => {
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+      };
+
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        scroller.addEventListener('scroll', () => {
+          if (sheet.offsetWidth > 0) {
+            const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / sheet.offsetWidth));
+            drawer.style.setProperty('--drawer-backdrop', String(ratio));
+          }
+        }, { passive: true });
+      }
+
+      const visibleThreshold = 1 / Math.max(window.innerWidth, 1);
+      const drawerObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.at(-1);
+          if (!entry) return;
+          if (entry.intersectionRatio < visibleThreshold && drawer.open) {
+            drawer.close();
+            if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+          } else if (entry.intersectionRatio === 1 && drawer.open) {
+            if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'true');
+          }
+        },
+        { root: drawer, threshold: [visibleThreshold, 1] }
+      );
+      drawerObserver.observe(sheet);
+
+      if (mobileToggle) mobileToggle.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+
+      drawer.addEventListener('click', (e) => {
+        if (!sheet.contains(e.target)) closeDrawer();
+      });
+
+      drawer.addEventListener('cancel', (e) => {
+        if (e.cancelable) {
+          e.preventDefault();
+          closeDrawer();
+        }
+      });
+
+      drawer.addEventListener('close', () => {
+        if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    /* 5. Reading Progress Indicator (Scroll-Driven Fallback) & Back to Top Visibility */
+    const progressBar = document.getElementById('readingProgressBar');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    const needsProgressFallback = progressBar && !CSS.supports('animation-timeline', 'scroll()');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      if (needsProgressFallback && !reducedMotionQuery.matches) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (docHeight > 0) {
+          const ratio = Math.max(0, Math.min(scrollTop / docHeight, 1));
+          progressBar.style.transform = `scaleX(${ratio})`;
+        }
       }
       if (backToTopBtn) {
-        if (scrollTop > 350) {
-          backToTopBtn.classList.add('is-active');
-        } else {
-          backToTopBtn.classList.remove('is-active');
-        }
+        backToTopBtn.classList.toggle('is-active', scrollTop > 350);
       }
     }, { passive: true });
 
     if (backToTopBtn) {
-      backToTopBtn.addEventListener('click', function() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+          top: 0,
+          behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+        });
       });
     }
 
-    /* 6. Copy Page URL with Toast Notification */
-    var copyBtn = document.getElementById('copyPageUrlBtn');
-    var toast = document.getElementById('toastMsg');
+    /* 6. Share Actions & Copy Page URL with Toast Notification */
+    const copyBtn = document.getElementById('copyPageUrlBtn');
+    const printBtn = document.getElementById('printPageBtn');
+    const toast = document.getElementById('toastMsg');
 
-    function showToast(message) {
+    const showToast = (message) => {
       if (!toast) return;
       toast.textContent = message;
       toast.classList.add('show');
-      setTimeout(function() {
+      setTimeout(() => {
         toast.classList.remove('show');
       }, 3000);
-    }
+    };
 
     if (copyBtn) {
-      copyBtn.addEventListener('click', function() {
-        var urlToCopy = copyBtn.getAttribute('data-url') || window.location.href;
+      copyBtn.addEventListener('click', () => {
+        const urlToCopy = copyBtn.getAttribute('data-url') || window.location.href;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(urlToCopy).then(function() {
+          navigator.clipboard.writeText(urlToCopy).then(() => {
             showToast('Link copied to clipboard!');
-          }).catch(function() {
+          }).catch(() => {
             showToast('Press Ctrl+C to copy URL');
           });
         } else {
@@ -4164,33 +4354,55 @@ body#layout .section {
       });
     }
 
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
+
+    document.querySelectorAll('.share-btn[data-share]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const platform = btn.getAttribute('data-share');
+        const title = btn.getAttribute('data-title') || document.title;
+        const url = btn.getAttribute('data-url') || window.location.href;
+        let shareUrl = '';
+        if (platform === 'whatsapp') {
+          shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${title} ${url}`)}`;
+        } else if (platform === 'telegram') {
+          shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
+        }
+        if (shareUrl) {
+          window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        }
+      });
+    });
+
     /* 7. Automatic Collapsible Table of Contents (TOC) */
-    var articleBody = document.getElementById('articleBody');
-    var tocBox = document.getElementById('autoTocBox');
-    var tocList = document.getElementById('tocList');
-    var tocToggle = document.getElementById('tocToggleBtn');
-    var tocNav = document.getElementById('tocNavContainer');
+    const articleBody = document.getElementById('articleBody');
+    const tocBox = document.getElementById('autoTocBox');
+    const tocList = document.getElementById('tocList');
+    const tocToggle = document.getElementById('tocToggleBtn');
+    const tocNav = document.getElementById('tocNavContainer');
 
     if (articleBody && tocBox && tocList) {
-      var headings = articleBody.querySelectorAll('h2, h3');
+      const headings = articleBody.querySelectorAll('h2, h3');
       if (headings.length >= 2) {
         tocBox.style.display = 'block';
-        headings.forEach(function(h, index) {
+        const tocItems = Array.from(headings, (h, index) => {
           if (!h.id) {
-            h.id = 'heading-' + (index + 1);
+            h.id = `heading-${index + 1}`;
           }
-          var li = document.createElement('li');
-          li.className = 'toc-item' + (h.tagName.toLowerCase() === 'h3' ? ' toc-sub' : '');
-          var a = document.createElement('a');
-          a.href = '#' + h.id;
+          const li = document.createElement('li');
+          li.className = `toc-item${h.tagName.toLowerCase() === 'h3' ? ' toc-sub' : ''}`;
+          const a = document.createElement('a');
+          a.href = `#${h.id}`;
           a.textContent = h.textContent;
           li.appendChild(a);
-          tocList.appendChild(li);
+          return li;
         });
+        tocList.replaceChildren(...tocItems);
 
         if (tocToggle && tocNav) {
-          tocToggle.addEventListener('click', function() {
-            var isHidden = tocNav.style.display === 'none';
+          tocToggle.addEventListener('click', () => {
+            const isHidden = tocNav.style.display === 'none';
             tocNav.style.display = isHidden ? 'block' : 'none';
             tocToggle.textContent = isHidden ? '[Hide]' : '[Show]';
             tocToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
@@ -4201,10 +4413,9 @@ body#layout .section {
 
     /* 8. Responsive Table Wrappers for Mobile */
     if (articleBody) {
-      var tables = articleBody.querySelectorAll('table');
-      tables.forEach(function(table) {
+      articleBody.querySelectorAll('table').forEach((table) => {
         if (!table.parentElement.classList.contains('table-responsive-wrapper')) {
-          var wrapper = document.createElement('div');
+          const wrapper = document.createElement('div');
           wrapper.className = 'table-responsive-wrapper';
           table.parentNode.insertBefore(wrapper, table);
           wrapper.appendChild(table);
@@ -4213,40 +4424,35 @@ body#layout .section {
     }
 
     /* 9. Interactive MCQ Question Option Click & Answer Reveal */
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', (e) => {
       // 9a. Handle student clicking an MCQ option (Instant Feedback)
-      var opt = e.target.closest('.qa-option');
+      const opt = e.target.closest('.qa-option');
       if (opt) {
-        var item = opt.closest('.qa-item');
+        const item = opt.closest('.qa-item');
         if (item) {
-          var correctOpt = (item.getAttribute('data-correct') || '').toUpperCase().trim();
-          var chosenOpt = (opt.getAttribute('data-opt') || '').toUpperCase().trim();
-          var allOpts = item.querySelectorAll('.qa-option');
+          const correctOpt = (item.getAttribute('data-correct') || '').toUpperCase().trim();
+          const chosenOpt = (opt.getAttribute('data-opt') || '').toUpperCase().trim();
 
-          allOpts.forEach(function(o) {
+          item.querySelectorAll('.qa-option').forEach((o) => {
             o.classList.remove('opt-selected', 'opt-correct', 'opt-incorrect');
-            var thisOpt = (o.getAttribute('data-opt') || '').toUpperCase().trim();
+            const thisOpt = (o.getAttribute('data-opt') || '').toUpperCase().trim();
             if (correctOpt && thisOpt === correctOpt) {
               o.classList.add('opt-correct');
             }
           });
 
           if (chosenOpt && correctOpt) {
-            if (chosenOpt === correctOpt) {
-              opt.classList.add('opt-correct');
-            } else {
-              opt.classList.add('opt-incorrect');
-            }
+            opt.classList.add(chosenOpt === correctOpt ? 'opt-correct' : 'opt-incorrect');
           } else {
             opt.classList.add('opt-selected');
           }
 
           // Auto-expand details or show .qa-answer
-          var detailsBox = item.querySelector('details.qa-explanation-box');
+          const detailsBox = item.querySelector('details.qa-explanation-box');
           if (detailsBox) {
             detailsBox.open = true;
           } else {
-            var ans = item.querySelector('.qa-answer');
+            const ans = item.querySelector('.qa-answer');
             if (ans) {
               ans.classList.add('is-visible');
               ans.style.display = 'block';
@@ -4257,105 +4463,126 @@ body#layout .section {
       }
 
       // 9b. Handle toggle button click
-      var btn = e.target.closest('.qa-toggle-btn');
-      if (btn) {
-        // If it's a summary element, native browser <details> handles it automatically
-        if (btn.tagName.toLowerCase() !== 'summary') {
-          e.preventDefault();
-          var item = btn.closest('.qa-item');
-          if (item) {
-            var ans = item.querySelector('.qa-answer');
-            if (ans) {
-              var isVisible = ans.classList.toggle('is-visible');
-              if (ans.style.display === 'block') {
-                ans.style.display = 'none';
-                isVisible = false;
-              } else if (ans.style.display === 'none') {
-                ans.style.display = 'block';
-                isVisible = true;
-              } else {
-                ans.style.display = isVisible ? 'block' : 'none';
-              }
-              btn.textContent = isVisible ? 'उत्तर लपवा (Hide Answer)' : '👉 उत्तर आणि सविस्तर स्पष्टीकरण पहा';
+      const btn = e.target.closest('.qa-toggle-btn');
+      if (btn && btn.tagName.toLowerCase() !== 'summary') {
+        e.preventDefault();
+        const item = btn.closest('.qa-item');
+        if (item) {
+          const ans = item.querySelector('.qa-answer');
+          if (ans) {
+            let isVisible = ans.classList.toggle('is-visible');
+            if (ans.style.display === 'block') {
+              ans.style.display = 'none';
+              isVisible = false;
+            } else if (ans.style.display === 'none') {
+              ans.style.display = 'block';
+              isVisible = true;
+            } else {
+              ans.style.display = isVisible ? 'block' : 'none';
             }
+            btn.textContent = isVisible ? 'उत्तर लपवा (Hide Answer)' : '👉 उत्तर आणि सविस्तर स्पष्टीकरण पहा';
           }
         }
       }
     });
 
     /* 11. Lazy Load Comments & reCAPTCHA */
-    var commentEditor = document.getElementById('comment-editor');
-    var commentFormWrap = document.getElementById('commentFormWrap');
-    var loadCommentsBtn = document.getElementById('loadCommentsBtn');
-    var commentLoadPrompt = document.getElementById('commentLoadPrompt');
+    const commentEditor = document.getElementById('comment-editor');
+    const commentFormWrap = document.getElementById('commentFormWrap');
+    const loadCommentsBtn = document.getElementById('loadCommentsBtn');
+    const commentLoadPrompt = document.getElementById('commentLoadPrompt');
 
-    function initCommentEditor() {
+    const initCommentEditor = () => {
       if (commentEditor && commentEditor.getAttribute('data-src')) {
-        var realSrc = commentEditor.getAttribute('data-src');
+        const realSrc = commentEditor.getAttribute('data-src');
         if (commentEditor.src !== realSrc) {
           commentEditor.src = realSrc;
         }
         if (commentLoadPrompt) commentLoadPrompt.style.display = 'none';
       }
-    }
+    };
 
     if (loadCommentsBtn) {
       loadCommentsBtn.addEventListener('click', initCommentEditor);
     }
 
     if (commentFormWrap && 'IntersectionObserver' in window) {
-      var commentObserver = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
-            initCommentEditor();
-            commentObserver.disconnect();
-          }
-        });
+      const commentObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          initCommentEditor();
+          commentObserver.disconnect();
+        }
       }, { rootMargin: '300px 0px' });
       commentObserver.observe(commentFormWrap);
     }
 
-    /* 10. Related Posts JSON Feed Fetcher */
-    var relatedSection = document.getElementById('relatedPostsSection');
-    var relatedGrid = document.getElementById('relatedPostsGrid');
+    /* 10. Related Posts JSON Fetcher (Fetch API + Safe DOM Construction) */
+    const relatedSection = document.getElementById('relatedPostsSection');
+    const relatedGrid = document.getElementById('relatedPostsGrid');
     if (relatedSection && relatedGrid) {
-      var label = relatedSection.getAttribute('data-label');
-      var currentUrl = relatedSection.getAttribute('data-current-url');
+      const label = relatedSection.getAttribute('data-label');
+      const currentUrl = relatedSection.getAttribute('data-current-url');
       if (label) {
-        var scriptUrl = '/feeds/posts/default/-/' + encodeURIComponent(label) + '?alt=json-in-script&callback=mpscRelatedCallback&max-results=5';
-        window.mpscRelatedCallback = function(json) {
-          var entries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
-          var count = 0;
-          relatedGrid.innerHTML = '';
-          for (var i = 0; i < entries.length && count < 3; i++) {
-            var entry = entries[i];
-            var postUrl = '';
-            for (var k = 0; k < entry.link.length; k++) {
-              if (entry.link[k].rel === 'alternate') {
-                postUrl = entry.link[k].href;
-                break;
+        const feedUrl = `/feeds/posts/default/-/${encodeURIComponent(label)}?alt=json&max-results=5`;
+        const fetchOptions = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? { signal: AbortSignal.timeout(8000) }
+          : undefined;
+
+        fetch(feedUrl, fetchOptions)
+          .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .then((json) => {
+            const entries = (json && json.feed && json.feed.entry) ? json.feed.entry : [];
+            const cards = [];
+
+            for (const entry of entries) {
+              if (cards.length >= 3) break;
+              const altLink = (entry.link || []).find((l) => l.rel === 'alternate');
+              const postUrl = altLink ? altLink.href : '';
+              if (!postUrl || postUrl === currentUrl) continue;
+
+              const postTitle = (entry.title && entry.title.$t) || '';
+              const card = document.createElement('div');
+              card.className = 'related-card';
+
+              const link = document.createElement('a');
+              link.href = postUrl;
+
+              if (entry.media$thumbnail && entry.media$thumbnail.url) {
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'related-thumb-wrap';
+                const img = document.createElement('img');
+                img.className = 'related-thumb';
+                img.src = entry.media$thumbnail.url.replace('/s72-c/', '/w400-h225-c/');
+                img.alt = postTitle;
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                thumbWrap.appendChild(img);
+                link.appendChild(thumbWrap);
               }
+
+              const body = document.createElement('div');
+              body.className = 'related-body';
+              const h4 = document.createElement('h4');
+              h4.className = 'related-title';
+              h4.textContent = postTitle;
+              body.appendChild(h4);
+              link.appendChild(body);
+              card.appendChild(link);
+              cards.push(card);
             }
-            if (postUrl === currentUrl) continue;
-            var postTitle = entry.title.$t;
-            var thumb = '';
-            if (entry.media$thumbnail) {
-              thumb = entry.media$thumbnail.url.replace('/s72-c/', '/w400-h225-c/');
+
+            if (cards.length === 0) {
+              relatedSection.style.display = 'none';
+            } else {
+              relatedGrid.replaceChildren(...cards);
             }
-            var card = document.createElement('div');
-            card.className = 'related-card';
-            var thumbHtml = thumb ? '<div class="related-thumb-wrap"><img class="related-thumb" src="' + thumb + '" alt="' + postTitle.replace(/"/g, '&quot;') + '" loading="lazy"/></div>' : '';
-            card.innerHTML = '<a href="' + postUrl + '">' + thumbHtml + '<div class="related-body"><h4 class="related-title">' + postTitle + '</h4></div></a>';
-            relatedGrid.appendChild(card);
-            count++;
-          }
-          if (count === 0) {
+          })
+          .catch(() => {
             relatedSection.style.display = 'none';
-          }
-        };
-        var script = document.createElement('script');
-        script.src = scriptUrl;
-        document.body.appendChild(script);
+          });
       }
     }
   });
