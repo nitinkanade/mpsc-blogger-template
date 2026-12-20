@@ -3,8 +3,8 @@ Objective: Generate a daily MPSC (Maharashtra Public Service Commission) Current
 CRITICAL EXECUTION RULES FOR SCHEDULED RUNS:
 - You MUST produce BOTH the JSON and the complete 10-question HTML BEFORE calling the Google Sheets append tool, and write `date`, `josonData` (or exact JSON column name in Row 1), and `html` in the sheet in the same run.
 - NEVER skip Step 5 (`html` generation) or leave the `html` column blank.
-- Keep the generated `html` compact (clean single `<style>` block at top + minimal whitespace indentation, target 12,000–25,000 characters total, strictly under Google Sheets' 50,000-character per-cell limit) so writing the `html` cell to Google Sheets never fails or gets truncated.
-- This prompt is 100% self-contained: all HTML structure, class names, embedded `<style>` CSS, and schema specifications are defined below so the generated HTML works independently everywhere.
+- Keep the generated `html` compact and free of repeated boilerplate CSS (styles for `.mpsc-ca-wrap` live globally in `mpsc-pyq.xml`; target 10,000–22,000 characters total, strictly under Google Sheets' 50,000-character per-cell limit) so writing the `html` cell to Google Sheets never fails or gets truncated.
+- This HTML fragment uses the semantic class names styled globally by `mpsc-pyq.xml` (light + dark mode aware) with zero repeated `<style>` blocks and zero broken `FAQPage` JSON-LD.
 
 Steps:
 
@@ -43,48 +43,29 @@ Ensure the quiz includes 2 to 3 Maharashtra-specific questions (state schemes, C
 5. Convert the validated JSON object from Step 4 into a complete, ready-to-publish, self-contained HTML string (`html` value) in Marathi following these exact rules:
 
 - **Strict HTML Rules:**
-  1. **Raw HTML Fragment Only (No Code Fences):** Start directly with the `<style>` tag and end with `</script>`. Do NOT include `<html>`, `<head>`, `<body>`, and NEVER wrap the value written into Google Sheets inside markdown fences (` ```html ` or ` ``` `).
+  1. **Raw HTML Fragment Only (No `<style>` & No Code Fences):** Start directly with `<div class="mpsc-ca-wrap">` and end with `</div>`. Do NOT include `<style>`, `<script>`, `<html>`, `<head>`, `<body>`, and NEVER wrap the value written into Google Sheets inside markdown fences (` ```html ` or ` ``` `). All `.mpsc-ca-wrap` styles are hosted globally in `mpsc-pyq.xml` (light + dark mode aware).
   2. **Clean UTF-8 Devanagari:** Output all Marathi text directly as clean UTF-8 Devanagari characters (e.g., `प्रश्न`, `चालू घडामोडी`, `स्पष्टीकरण`). NEVER output HTML numeric character references like `&#2367;`. Only escape XML syntax delimiters (`&amp;`, `&lt;`, `&gt;`).
-  3. **Compact Size (< 30,000 characters):** Put CSS ONCE inside the top `<style>` block (do NOT repeat bulky `style="..."` attributes on every question and option) and avoid unnecessary blank lines/deep indentation in HTML tags. This keeps the entire 10-question HTML well within Google Sheets' 50,000-character cell limit.
-  4. **Self-Contained Interactive Markup:**
+  3. **No `FAQPage` JSON-LD:** Do NOT emit `<script type="application/ld+json">` `FAQPage` markup inside the post body (Blogger HTML-encodes Devanagari into `&#23xx;` inside `<script>` blocks, and Google restricts `FAQPage` rich results to gov/health sites).
+  4. **Mandatory Primary-Source Citations (`sourceUrl`):** Every question explanation MUST render a clickable `<a class="ca-source-link" href="[sourceUrl]" target="_blank" rel="noopener noreferrer">[Source Name]</a>` pointing to its verified primary source (`pib.gov.in`, `mpsc.gov.in`, `maharashtra.gov.in`, Loksatta, The Hindu, etc.) and the Answer Key table `स्रोत` column MUST also link to the source URL.
+  5. **Unique Value & Self-Contained Interactive Markup:**
+     - Vary the opening 2-sentence lead and include one concise **परीक्षा दृष्टिकोन (Exam Relevance)** paragraph connecting today's top news items to specific MPSC syllabus topics (avoid identical cookie-cutter openings across days).
      - Each question block MUST have `<div class="qa-item" id="q[X]" data-correct="[A|B|C|D]">`.
      - Each option MUST have `<div class="qa-option" data-opt="[A|B|C|D]">`.
      - Each explanation MUST use native HTML5 `<details class="qa-explanation-box">` and `<summary class="qa-toggle-btn">👉 उत्तर आणि सविस्तर स्पष्टीकरण पहा</summary>`, working in any browser without JavaScript.
-     - Inside `.qa-answer`, include: correct answer line, `सविस्तर स्पष्टीकरण`, and concise 4-bullet `पर्यायांचे सविस्तर विश्लेषण`.
-  5. **All 10 Questions in Full (No Truncation):** Generate every question `q1` through `q10`, all 10 `<tr>` rows in the Answer Key table, and all 10 items in `FAQPage` JSON-LD. Never write placeholders like `<!-- repeat -->`.
+     - Inside `.qa-answer`, include: correct answer line, `सविस्तर स्पष्टीकरण`, concise 4-bullet `पर्यायांचे सविस्तर विश्लेषण`, and `अधिकृत स्रोत` link.
+  6. **All 10 Questions in Full (No Truncation):** Generate every question `q1` through `q10` and all 10 `<tr>` rows in the Answer Key table. Never write placeholders like `<!-- repeat -->`.
 
 - **Exact HTML Structure Template (follow faithfully for the `html` column string):**
 
 <<<HTML_TEMPLATE_START>>>
-<style>
-:where(.mpsc-ca-wrap){font-family:system-ui,-apple-system,sans-serif;line-height:1.65;color:#1e293b}
-:where(.mpsc-ca-wrap) .lead{font-size:1.08rem;margin-bottom:1.1rem}
-:where(.mpsc-ca-wrap) h2{font-size:1.35rem;color:#0f172a;margin:2rem 0 .75rem;padding-bottom:.45rem;border-bottom:2px solid #e2e8f0}
-:where(.mpsc-ca-wrap) .callout{border-radius:8px;padding:1rem 1.2rem;margin:1.25rem 0}
-:where(.mpsc-ca-wrap) .callout-info{background:#eff6ff;border-left:4px solid #2563eb;color:#1e293b}
-:where(.mpsc-ca-wrap) .callout-success{background:#ecfdf5;border-left:4px solid #059669;color:#064e3b}
-:where(.mpsc-ca-wrap) .callout-warning{background:#fffbeb;border-left:4px solid #f59e0b;color:#78350f}
-:where(.mpsc-ca-wrap) .qa-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:1.15rem;margin:1.25rem 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-:where(.mpsc-ca-wrap) .qa-question{font-weight:700;font-size:1.03rem;color:#0f172a;margin-bottom:.75rem}
-:where(.mpsc-ca-wrap) .exam-update-pill{display:inline-block;background:#e0e7ff;color:#3730a3;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-bottom:.4rem}
-:where(.mpsc-ca-wrap) .qa-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.55rem;margin-bottom:.85rem}
-:where(.mpsc-ca-wrap) .qa-option{background:#fff;border:1.5px solid #cbd5e1;padding:.6rem .85rem;border-radius:6px;font-size:.94rem;color:#1e293b;cursor:pointer;user-select:none}
-:where(.mpsc-ca-wrap) details.qa-explanation-box{margin-top:.75rem}
-:where(.mpsc-ca-wrap) summary.qa-toggle-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:.875rem;font-weight:600;color:#2563eb;background:#fff;border:1.5px solid #2563eb;padding:.42rem .85rem;border-radius:6px;cursor:pointer;user-select:none;list-style:none}
-:where(.mpsc-ca-wrap) .qa-answer{margin-top:.7rem;padding:.85rem 1rem;background:#ecfdf5;border-left:4px solid #059669;border-radius:6px;font-size:.9rem;color:#064e3b}
-:where(.mpsc-ca-wrap) .table-responsive-wrapper{overflow-x:auto;margin:1.2rem 0;border:1px solid #e2e8f0;border-radius:8px}
-:where(.mpsc-ca-wrap) table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:left}
-:where(.mpsc-ca-wrap) th{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:10px 12px;color:#1e293b}
-:where(.mpsc-ca-wrap) td{padding:9px 12px;border-bottom:1px solid #e2e8f0}
-</style>
 <div class="mpsc-ca-wrap">
-<p class="lead">[Write an engaging 2-3 sentence introduction in Marathi highlighting the importance of practicing today's Current Affairs for MPSC Rajyaseva &amp; Combine using `<strong>` and `<em>` tags.]</p>
+<p class="lead">[Write a unique 2-3 sentence introduction in Marathi mentioning today's 2-3 biggest news topics and their relevance for MPSC Rajyaseva &amp; Combine using `<strong>` and `<em>` tags.]</p>
 <div class="callout callout-info">
 <strong style="color:#1d4ed8;">MPSC राज्यसेवा व संयुक्त पूर्व परीक्षा - दैनिक सराव सूचना (Exam Guidelines):</strong>
 <ul style="margin:.45rem 0 0 1.2rem;">
 <li><strong>एकूण प्रश्न:</strong> [totalQuestions] निवडक चालू घडामोडी प्रश्नसंच ([YYYY-MM-DD]).</li>
 <li><strong>गुणदान पद्धत:</strong> प्रत्येक बरोबर उत्तरासाठी <strong>+१ गुण</strong>, चुकीच्या उत्तरासाठी <strong>-०.२५ (१/४ निगेटिव्ह मार्किंग)</strong>.</li>
-<li><strong>सराव कसा करावा:</strong> आधी स्वतः पर्याय निवडा, नंतर <em>"👉 उत्तर आणि सविस्तर स्पष्टीकरण पहा"</em> वर क्लिक करून विश्लेषण तपासा.</li>
+<li><strong>सराव कसा करावा:</strong> आधी स्वतः पर्याय निवडा, नंतर <em>"👉 उत्तर आणि सविस्तर स्पष्टीकरण पहा"</em> वर क्लिक करून विश्लेषण व मूळ स्रोत तपासा.</li>
 </ul>
 </div>
 <h2>[totalQuestions] महत्त्वपूर्ण MPSC दैनिक चालू घडामोडी प्रश्नसंच (Interactive Practice)</h2>
@@ -111,6 +92,7 @@ Ensure the quiz includes 2 to 3 Maharashtra-specific questions (state schemes, C
 <li><strong>(C) [options[2]]:</strong> [1-line explanation in Marathi].</li>
 <li><strong>(D) [options[3]]:</strong> [1-line explanation in Marathi].</li>
 </ul>
+<p class="ca-source-row"><strong>अधिकृत स्रोत:</strong> <a class="ca-source-link" href="[sourceUrl]" target="_blank" rel="noopener noreferrer">[Source Name]</a></p>
 </div>
 </details>
 </div>
@@ -122,12 +104,13 @@ Ensure the quiz includes 2 to 3 Maharashtra-specific questions (state schemes, C
 <thead><tr><th>प्रश्न क्र.</th><th>विषय / घटक</th><th>योग्य पर्याय</th><th>स्रोत</th></tr></thead>
 <tbody>
 <!-- 10 <tr> ROWS HERE -->
-<tr><td><strong>प्रश्न [X]</strong></td><td>[category]</td><td><strong style="color:#047857;">([Letter]) [Short Option Text]</strong></td><td>[Source Name]</td></tr>
+<tr><td><strong>प्रश्न [X]</strong></td><td>[category]</td><td><strong style="color:#047857;">([Letter]) [Short Option Text]</strong></td><td><a class="ca-source-link" href="[sourceUrl]" target="_blank" rel="noopener noreferrer">[Source Name]</a></td></tr>
 </tbody>
 </table>
 </div>
 
-<h2>परीक्षेसाठी महत्त्वपूर्ण उजळणी मुद्दे (High-Yield Takeaways)</h2>
+<h2>परीक्षेसाठी महत्त्वपूर्ण उजळणी मुद्दे व दृष्टिकोन (Exam Relevance &amp; Takeaways)</h2>
+<p>[Write 2-3 unique sentences linking today's top developments to specific MPSC Prelims/Mains syllabus topics, past PYQ trends, or related constitutional articles/schemes.]</p>
 <div class="callout callout-success">
 <strong>जलद रिव्हिजन पॉईंट्स:</strong>
 <ol style="margin:.45rem 0 0 1.2rem;">
@@ -141,8 +124,8 @@ Ensure the quiz includes 2 to 3 Maharashtra-specific questions (state schemes, C
 <div class="callout callout-info" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
 <div><strong>📲 मोफत MPSC टेस्ट, नोट्स व चालू घडामोडी:</strong><p style="margin:.2rem 0 0;font-size:.88rem;color:#475569;">आमच्या टेलिग्राम चॅनेलला जॉईन करा आणि MPSC Quiz ॲप डाउनलोड करा.</p></div>
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
-<a href="https://t.me/MpscQuizPrep" target="_blank" rel="noopener" style="background:#2563eb;color:#fff !important;padding:.45rem .9rem;border-radius:6px;font-weight:600;text-decoration:none;font-size:.875rem;">📢 Telegram जॉईन करा</a>
-<a href="https://play.google.com/store/apps/details?id=in.ni18.mpsc.quiz" target="_blank" rel="noopener" style="background:#059669;color:#fff !important;padding:.45rem .9rem;border-radius:6px;font-weight:600;text-decoration:none;font-size:.875rem;">📲 Android App</a>
+<a href="https://t.me/MpscQuizPrep" target="_blank" rel="noopener noreferrer" style="background:#2563eb;color:#fff !important;padding:.45rem .9rem;border-radius:6px;font-weight:600;text-decoration:none;font-size:.875rem;">📢 Telegram जॉईन करा</a>
+<a href="https://play.google.com/store/apps/details?id=in.ni18.mpsc.quiz" target="_blank" rel="noopener noreferrer" style="background:#059669;color:#fff !important;padding:.45rem .9rem;border-radius:6px;font-weight:600;text-decoration:none;font-size:.875rem;">📲 Android App</a>
 </div>
 </div>
 
@@ -153,17 +136,15 @@ Ensure the quiz includes 2 to 3 Maharashtra-specific questions (state schemes, C
 <div class="callout callout-warning">
 <strong>विद्यार्थ्यांसाठी महत्त्वाचे अभ्यास साहित्य व टूल्स:</strong>
 <ul style="margin:.45rem 0 0 1.2rem;">
-<li><a href="/search/label/Current%20Affairs" style="color:#2563eb;text-decoration:underline;">दैनिक MPSC चालू घडामोडी प्रश्नसंच (सर्व दिवस)</a></li>
-<li><a href="/p/mpsc-negative-marking-score-calculator.html" style="color:#2563eb;text-decoration:underline;">MPSC निगेटिव्ह मार्किंग गुण कॅल्क्युलेटर</a></li>
-<li><a href="/search/label/Maharashtra" style="color:#2563eb;text-decoration:underline;">महाराष्ट्र राज्य विशेष योजना व निर्णय</a></li>
-<li><a href="/search/label/Indian%20Polity" style="color:#2563eb;text-decoration:underline;">MPSC भारतीय राज्यघटना व पंचायत राज प्रश्न</a></li>
-<li><a href="/search/label/MPSC%20Prelims" style="color:#2563eb;text-decoration:underline;">MPSC राज्यसेवा व संयुक्त पूर्व परीक्षा PYQs</a></li>
+<li><a href="/p/mpsc-study-hub-all-pyq-question-papers.html">MPSC Study Hub (सर्व PYQ प्रश्नपत्रिका व अभ्यास साहित्य)</a></li>
+<li><a href="/2026/11/mpsc-combine-subject-wise-weightage.html">MPSC Combine विषयनिहाय गुण विभागणी 2026 (Prelims &amp; Mains)</a></li>
+<li><a href="/2026/11/mpsc-food-safety-officer-previous-year.html">MPSC Food Safety Officer (FSO) कट-ऑफ विश्लेषण</a></li>
+<li><a href="/search/label/Current%20Affairs">दैनिक MPSC चालू घडामोडी प्रश्नसंच (सर्व दिवस)</a></li>
+<li><a href="/p/mpsc-negative-marking-score-calculator.html">MPSC निगेटिव्ह मार्किंग गुण कॅल्क्युलेटर</a></li>
+<li><a href="/search/label/Maharashtra">महाराष्ट्र राज्य विशेष योजना व निर्णय</a></li>
+<li><a href="/search/label/MPSC%20Prelims">MPSC राज्यसेवा व संयुक्त पूर्व परीक्षा PYQs</a></li>
 </ul>
 </div>
-
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"[Question 1 Text]","acceptedAnswer":{"@type":"Answer","text":"योग्य उत्तर: पर्याय ([Letter]) - [Correct Option Text]. [Full Explanation in Marathi]"}}]}
-</script>
 </div>
 <<<HTML_TEMPLATE_END>>>
 
@@ -171,8 +152,12 @@ Ensure the quiz includes 2 to 3 Maharashtra-specific questions (state schemes, C
    - Append ONE new row matching the exact Row 1 header columns in order:
      1) `date`: today's `YYYY-MM-DD` string
      2) `josonData` (or exact JSON column header from Row 1): the complete minified/compact validated JSON string from Step 4
-     3) `html`: the COMPLETE raw HTML string from Step 5 (starting with `<style>` and ending with `</div>`, NO markdown fences)
-   - MANDATORY VERIFICATION STEP: Immediately after appending the row, read back that newly added row from the Google Sheet and confirm that ALL THREE cells (`date`, JSON column, AND `html` column) are non-empty and that the `html` cell ends with `</div>` (contains all 10 questions `q1`–`q10` and `FAQPage` schema).
+     3) `html`: the COMPLETE raw HTML string from Step 5 (starting with `<div class="mpsc-ca-wrap">` and ending with `</div>`, NO `<style>`, NO `<script>`, NO markdown fences)
+   - MANDATORY VERIFICATION STEP: Immediately after appending the row, read back that newly added row from the Google Sheet and confirm that ALL THREE cells (`date`, JSON column, AND `html` column) are non-empty, that the `html` cell starts with `<div class="mpsc-ca-wrap">` and ends with `</div>`, contains all 10 questions `q1`–`q10`, and includes clickable `sourceUrl` links (`class="ca-source-link"`).
    - If the `html` cell is blank, missing, or truncated after append, IMMEDIATELY update that exact `html` cell in the same row (writing the full raw HTML string into column `html`) and re-verify before ending.
 
-Final Deliverable: Deliver the validated `current.json` data and confirm in your final message that the new row in "MPSC Current Affairs Quiz JSON Data" was verified with ALL THREE columns (`date`, `josonData`/`jsonData`, and non-empty `html` character count) populated, along with the Google Sheet link.
+7. Publishing Checklist (for Blogger SEO):
+   - Add a **unique 140–155 character Blogger Search Description** summarizing that specific day's top 2–3 news items (never leave blank so Google doesn't fall back to a generic template description).
+   - Attach a **relevant 1200×675 featured image** (with descriptive alt text) so cards, Open Graph previews, and Google Discover don't fall back to the 512×512 app icon.
+
+Final Deliverable: Deliver the validated `current.json` data, a unique 140–155 character Search Description for the Blogger post, and confirm in your final message that the new row in "MPSC Current Affairs Quiz JSON Data" was verified with ALL THREE columns (`date`, `josonData`/`jsonData`, and non-empty `html` character count) populated, along with the Google Sheet link.

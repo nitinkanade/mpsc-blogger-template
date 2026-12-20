@@ -11,7 +11,7 @@
   <!-- Dynamic SEO Title -->
   <title>
     <b:if cond='data:view.isHomepage'>
-      <data:blog.title/> - <b:eval expr='data:blog.metaDescription ?: &quot;Study Notes, Previous Year Questions &amp; Exam Preparation&quot;'/>
+      <data:blog.title/> - MPSC Quiz, Mock Tests &amp; Current Affairs
     <b:elseif cond='data:view.isPost or data:view.isPage'/>
       <data:view.title.escaped/> - <data:blog.title/>
     <b:elseif cond='data:view.isLabelSearch'/>
@@ -40,10 +40,10 @@
 
   <!-- Dynamic Unique Meta Description (Post/Page/Label/Home) -->
   <b:if cond='data:view.isSingleItem'>
-    <b:if cond='data:view.description and (data:view.description != data:blog.metaDescription)'>
+    <b:if cond='data:view.description and data:view.description != &quot;&quot; and data:view.description != &quot;MPSC Quiz - Maharashtra&#39;s dedicated exam preparation portal offering authentic Previous Year Questions (PYQs), subject-wise MCQ mock tests, syllabus.&quot;'>
       <meta expr:content='data:view.description.escaped' name='description'/>
     <b:else/>
-      <meta expr:content='data:view.title.escaped + &quot; — MPSC Rajyaseva &amp; Combine Prelims/Mains preparation, solved questions, explanations &amp; study notes on MPSC PYQ.&quot;' name='description'/>
+      <meta expr:content='data:view.title.escaped + &quot; — MPSC solved PYQs, answers, mock tests &amp; study notes.&quot;' name='description'/>
     </b:if>
   <b:elseif cond='data:view.isLabelSearch'/>
     <meta expr:content='data:blog.pageName.escaped + &quot; — Free MPSC Previous Year Questions (PYQ), solved answers, mock tests and exam study material.&quot;' name='description'/>
@@ -55,8 +55,8 @@
     <meta expr:content='data:blog.title.escaped + &quot; - Complete Previous Year Questions (PYQ), mock test series, study material, answer keys, and syllabus notes.&quot;' name='description'/>
   </b:if>
 
-  <!-- Dynamic Robots Meta Tags -->
-  <b:if cond='data:view.isSearch or data:view.isArchive or data:view.isError'>
+  <!-- Dynamic Robots Meta Tags (Keep Label Hubs Indexable; Noindex Search/Archive/404) -->
+  <b:if cond='(data:view.isSearch and not data:view.isLabelSearch) or data:view.isArchive or data:view.isError'>
     <meta content='noindex, follow' name='robots'/>
   <b:else/>
     <meta content='index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' name='robots'/>
@@ -74,10 +74,10 @@
     <b:else/>
       <meta content='https://play-lh.googleusercontent.com/YC6Vzu_WcLIEBNoAzrpeTVhdsgx2OF9O754Zf2AOtVZ59ou1RNF2szwuX3VXWRqT73J1S0lZ9i9jmRGfmhn6PR8=w512-h512' property='og:image'/>
     </b:if>
-    <b:if cond='data:view.description and (data:view.description != data:blog.metaDescription)'>
+    <b:if cond='data:view.description and data:view.description != &quot;&quot; and data:view.description != &quot;MPSC Quiz - Maharashtra&#39;s dedicated exam preparation portal offering authentic Previous Year Questions (PYQs), subject-wise MCQ mock tests, syllabus.&quot;'>
       <meta expr:content='data:view.description.escaped' property='og:description'/>
     <b:else/>
-      <meta expr:content='data:view.title.escaped + &quot; — MPSC Rajyaseva &amp; Combine preparation guide, PYQ answers &amp; study notes.&quot;' property='og:description'/>
+      <meta expr:content='data:view.title.escaped + &quot; — MPSC solved PYQs, answers, mock tests &amp; study notes.&quot;' property='og:description'/>
     </b:if>
   <b:else/>
     <meta content='website' property='og:type'/>
@@ -93,10 +93,10 @@
   <meta content='summary_large_image' name='twitter:card'/>
   <meta expr:content='data:view.title.escaped' name='twitter:title'/>
   <b:if cond='data:view.isSingleItem'>
-    <b:if cond='data:view.description and (data:view.description != data:blog.metaDescription)'>
+    <b:if cond='data:view.description and data:view.description != &quot;&quot; and data:view.description != &quot;MPSC Quiz - Maharashtra&#39;s dedicated exam preparation portal offering authentic Previous Year Questions (PYQs), subject-wise MCQ mock tests, syllabus.&quot;'>
       <meta expr:content='data:view.description.escaped' name='twitter:description'/>
     <b:else/>
-      <meta expr:content='data:view.title.escaped + &quot; — MPSC Rajyaseva &amp; Combine preparation guide, PYQ answers &amp; study notes.&quot;' name='twitter:description'/>
+      <meta expr:content='data:view.title.escaped + &quot; — MPSC solved PYQs, answers, mock tests &amp; study notes.&quot;' name='twitter:description'/>
     </b:if>
   <b:elseif cond='data:view.description'/>
     <meta expr:content='data:view.description.escaped' name='twitter:description'/>
@@ -115,10 +115,10 @@
   <link href='https://play-lh.googleusercontent.com' rel='dns-prefetch'/>
   <link href='https://resources.blogblog.com' rel='dns-prefetch'/>
   <link href='https://pagead2.googlesyndication.com' rel='dns-prefetch'/>
-  <link as='style' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap' rel='preload'/>
-  <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap' media='print' onload='this.media=&quot;all&quot;' rel='stylesheet'/>
+  <link as='style' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap' rel='preload'/>
+  <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap' media='print' onload='this.media=&quot;all&quot;' rel='stylesheet'/>
   <noscript>
-    <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap' rel='stylesheet'/>
+    <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap' rel='stylesheet'/>
   </noscript>
 
   <!-- JSON-LD Structured Data: WebSite & SearchAction -->
@@ -126,7 +126,7 @@
   {
     &quot;@context&quot;: &quot;https://schema.org&quot;,
     &quot;@type&quot;: &quot;WebSite&quot;,
-    &quot;name&quot;: &quot;<data:blog.title.escaped/>&quot;,
+    &quot;name&quot;: &quot;<data:blog.title.jsonEscaped/>&quot;,
     &quot;url&quot;: &quot;<data:blog.homepageUrl.canonical/>&quot;,
     &quot;potentialAction&quot;: {
       &quot;@type&quot;: &quot;SearchAction&quot;,
@@ -141,7 +141,7 @@
   {
     &quot;@context&quot;: &quot;https://schema.org&quot;,
     &quot;@type&quot;: &quot;Organization&quot;,
-    &quot;name&quot;: &quot;<data:blog.title.escaped/>&quot;,
+    &quot;name&quot;: &quot;<data:blog.title.jsonEscaped/>&quot;,
     &quot;url&quot;: &quot;<data:blog.homepageUrl.canonical/>&quot;,
     &quot;logo&quot;: {
       &quot;@type&quot;: &quot;ImageObject&quot;,
@@ -2934,6 +2934,99 @@ html:has(.mobile-drawer-dialog[open]) {
   transform: translateY(-1px);
 }
 
+/* Shared Current Affairs Quiz Styles (Moved from post bodies to theme) */
+.mpsc-ca-wrap {
+  font-family: var(--font-base);
+  line-height: 1.7;
+  color: var(--text-main);
+}
+.mpsc-ca-wrap .lead {
+  font-size: 1.0625rem;
+  margin-bottom: 1.125rem;
+}
+.mpsc-ca-wrap h2 {
+  font-size: 1.35rem;
+  color: var(--text-main);
+  margin: 2rem 0 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--border-color);
+}
+.mpsc-ca-wrap .callout {
+  display: block;
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0;
+}
+.mpsc-ca-wrap .exam-update-pill {
+  display: inline-block;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 0.4rem;
+}
+.mpsc-ca-wrap details.qa-explanation-box {
+  margin-top: 0.75rem;
+}
+.mpsc-ca-wrap summary.qa-toggle-btn {
+  list-style: none;
+}
+.mpsc-ca-wrap summary.qa-toggle-btn::-webkit-details-marker {
+  display: none;
+}
+.mpsc-ca-wrap .qa-answer {
+  margin-top: 0.7rem;
+  padding: 0.85rem 1rem;
+  background: #ecfdf5;
+  border-left: 4px solid #059669;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  color: #064e3b;
+}
+.mpsc-ca-wrap .ca-source-row {
+  margin: 0.65rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(5, 150, 105, 0.35);
+  font-size: 0.85rem;
+}
+.mpsc-ca-wrap a.ca-source-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mpsc-ca-wrap .table-responsive-wrapper {
+  overflow-x: auto;
+  margin: 1.2rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+.mpsc-ca-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.mpsc-ca-wrap th {
+  background: var(--bg-subtle);
+  border-bottom: 2px solid var(--border-color);
+  padding: 10px 12px;
+  color: var(--text-main);
+}
+.mpsc-ca-wrap td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+[data-theme='dark'] .mpsc-ca-wrap .exam-update-pill {
+  background: rgba(99, 102, 241, 0.25);
+  color: #c7d2fe;
+}
+[data-theme='dark'] .mpsc-ca-wrap a.ca-source-link {
+  color: #93c5fd;
+}
+
 /* ==========================================================================
    PRINT STYLES (@media print)
    ========================================================================== */
@@ -3236,7 +3329,9 @@ body#layout .section {
                         <h2 class='featured-title'>
                           <a expr:href='data:post.url'><data:post.title/></a>
                         </h2>
-                        <p class='featured-snippet'><data:post.snippet/></p>
+                        <b:if cond='data:post.snippets.short'>
+                          <p class='featured-snippet'><data:post.snippets.short/></p>
+                        </b:if>
                         <a class='read-more-link' expr:href='data:post.url'>
                           <span>Explore Full Paper / Notes</span>
                           <svg fill='none' height='16' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='16'><line x1='5' x2='19' y1='12' y2='12'/><polyline points='12 5 19 12 12 19'/></svg>
@@ -3309,7 +3404,7 @@ body#layout .section {
                   <!-- Archive / Search / Category Header Banner -->
                   <b:if cond='data:view.isLabelSearch or data:view.isSearch or data:view.isArchive'>
                     <div class='archive-header-banner'>
-                      <h2 class='archive-header-title'>
+                      <h1 class='archive-header-title'>
                         <svg fill='none' height='20' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24' width='20'><path d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/></svg>
                         <b:if cond='data:view.isLabelSearch'>
                           Category / Topic: <data:blog.pageName/>
@@ -3318,7 +3413,7 @@ body#layout .section {
                         <b:elseif cond='data:view.isArchive'/>
                           Exam Archive: <data:blog.pageName/>
                         </b:if>
-                      </h2>
+                      </h1>
                       <p class='archive-header-desc'>Showing all available previous questions, notes and articles under this topic.</p>
                     </div>
                   </b:if>
@@ -3359,7 +3454,9 @@ body#layout .section {
                               <a expr:href='data:post.url'><data:post.title/></a>
                             </h3>
 
-                            <p class='post-card-snippet'><data:post.snippet/></p>
+                            <b:if cond='data:post.snippets.short'>
+                              <p class='post-card-snippet'><data:post.snippets.short/></p>
+                            </b:if>
 
                             <div class='post-card-footer'>
                               <a class='read-more-link' expr:href='data:post.url'>
@@ -3434,8 +3531,8 @@ body#layout .section {
                             &quot;@type&quot;: &quot;WebPage&quot;,
                             &quot;@id&quot;: &quot;<data:post.url.canonical/>&quot;
                           },
-                          &quot;headline&quot;: &quot;<data:post.title.escaped/>&quot;,
-                          &quot;description&quot;: &quot;<b:eval expr='data:post.snippet.escaped'/>&quot;,
+                          &quot;headline&quot;: &quot;<data:post.title.jsonEscaped/>&quot;,
+                          &quot;description&quot;: &quot;<b:if cond='data:post.snippets.short'><data:post.snippets.short.jsonEscaped/><b:else/><data:post.title.jsonEscaped/></b:if>&quot;,
                           <b:if cond='data:post.featuredImage'>
                           &quot;image&quot;: {
                             &quot;@type&quot;: &quot;ImageObject&quot;,
@@ -3451,12 +3548,12 @@ body#layout .section {
                           &quot;dateModified&quot;: &quot;<b:eval expr='data:post.lastUpdated.iso8601 ?: data:post.date.iso8601'/>&quot;,
                           &quot;author&quot;: {
                             &quot;@type&quot;: &quot;Person&quot;,
-                            &quot;name&quot;: &quot;<data:post.author.name.escaped/>&quot;,
-                            &quot;url&quot;: &quot;<data:post.author.profileUrl.canonical/>&quot;
+                            &quot;name&quot;: &quot;<data:post.author.name.jsonEscaped/>&quot;<b:if cond='data:post.author.profileUrl'>,
+                            &quot;url&quot;: &quot;<data:post.author.profileUrl/>&quot;</b:if>
                           },
                           &quot;publisher&quot;: {
                             &quot;@type&quot;: &quot;Organization&quot;,
-                            &quot;name&quot;: &quot;<data:blog.title.escaped/>&quot;,
+                            &quot;name&quot;: &quot;<data:blog.title.jsonEscaped/>&quot;,
                             &quot;url&quot;: &quot;<data:blog.homepageUrl.canonical/>&quot;,
                             &quot;logo&quot;: {
                               &quot;@type&quot;: &quot;ImageObject&quot;,
@@ -3480,20 +3577,20 @@ body#layout .section {
                             ,{
                               &quot;@type&quot;: &quot;ListItem&quot;,
                               &quot;position&quot;: 2,
-                              &quot;name&quot;: &quot;<data:post.labels.first.name.escaped/>&quot;,
+                              &quot;name&quot;: &quot;<data:post.labels.first.name.jsonEscaped/>&quot;,
                               &quot;item&quot;: &quot;<data:post.labels.first.url.canonical/>&quot;
                             },
                             {
                               &quot;@type&quot;: &quot;ListItem&quot;,
                               &quot;position&quot;: 3,
-                              &quot;name&quot;: &quot;<data:post.title.escaped/>&quot;,
+                              &quot;name&quot;: &quot;<data:post.title.jsonEscaped/>&quot;,
                               &quot;item&quot;: &quot;<data:post.url.canonical/>&quot;
                             }
                             <b:else/>
                             ,{
                               &quot;@type&quot;: &quot;ListItem&quot;,
                               &quot;position&quot;: 2,
-                              &quot;name&quot;: &quot;<data:post.title.escaped/>&quot;,
+                              &quot;name&quot;: &quot;<data:post.title.jsonEscaped/>&quot;,
                               &quot;item&quot;: &quot;<data:post.url.canonical/>&quot;
                             }
                             </b:if>
@@ -3631,7 +3728,7 @@ body#layout .section {
                             <b:if cond='data:post.author.aboutMe'>
                               <data:post.author.aboutMe/>
                             <b:else/>
-                              Dedicated to providing high quality Previous Year Questions (PYQs), accurate answer keys, and syllabus notes for MPSC exam preparation.
+                              Independent MPSC study portal compiling exam-focused PYQs, mock tests, and daily current affairs verified against official public releases (mpsc.gov.in, PIB, and Maharashtra government notifications). Read our <a expr:href='data:blog.homepageUrl + &quot;p/about-us.html&quot;' style='color:var(--primary);text-decoration:underline;'>About Us</a> page or <a expr:href='data:blog.homepageUrl + &quot;p/contact-us.html&quot;' style='color:var(--primary);text-decoration:underline;'>report a correction</a>.
                             </b:if>
                           </p>
                         </div>

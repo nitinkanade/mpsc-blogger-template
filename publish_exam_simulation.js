@@ -481,7 +481,7 @@ function buildExamControllerJs(data) {
     </div>
   </div>
 
-  <!-- FAQPage Schema for Google Search Rich Results -->
+  <!-- FAQPage Schema (ASCII-escaped to avoid Blogger HTML entity conversion) -->
   <script type="application/ld+json">
   ${JSON.stringify({
     "@context": "https://schema.org",
@@ -494,7 +494,7 @@ function buildExamControllerJs(data) {
         "text": `योग्य उत्तर: पर्याय (${['A','B','C','D'][q.correctAnswer]}) ${q.options[q.correctAnswer]}. स्पष्टीकरण: ${q.explanation}`
       }
     }))
-  }, null, 2)}
+  }, null, 2).replace(/[^\x00-\x7F]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`)}
   </script>
 
   <!-- Interactive Exam Simulation Engine -->

@@ -202,7 +202,7 @@ ${faqItems.map((item, idx) => `
 </div>
 
 <script type="application/ld+json">
-${JSON.stringify(faqSchema, null, 2)}
+${JSON.stringify(faqSchema, null, 2).replace(/[^\x00-\x7F]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`)}
 </script>
 `.trim();
 
